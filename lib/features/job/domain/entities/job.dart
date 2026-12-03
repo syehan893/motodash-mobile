@@ -44,6 +44,8 @@ final class WashJob extends Equatable {
     required this.services,
     required this.totalIdr,
     required this.createdAt,
+    this.payableIdr,
+    this.membershipId,
     this.washerId,
     this.customerName,
     this.customerPhone,
@@ -64,12 +66,17 @@ final class WashJob extends Equatable {
   final int queuePosition;
   final List<JobLineItem> services;
   final int totalIdr;
+  /// Amount due after membership coverage (defaults to [totalIdr]).
+  final int? payableIdr;
+  final String? membershipId;
   final DateTime createdAt;
   final DateTime? completedAt;
   final JobPayment? payment;
 
   int get computedTotalIdr =>
       services.fold<int>(0, (sum, s) => sum + s.priceIdr);
+
+  int get amountDueIdr => payableIdr ?? totalIdr;
 
   WashJob copyWith({
     String? id,
@@ -84,6 +91,8 @@ final class WashJob extends Equatable {
     int? queuePosition,
     List<JobLineItem>? services,
     int? totalIdr,
+    int? payableIdr,
+    String? membershipId,
     DateTime? createdAt,
     DateTime? completedAt,
     JobPayment? payment,
@@ -101,6 +110,8 @@ final class WashJob extends Equatable {
       queuePosition: queuePosition ?? this.queuePosition,
       services: services ?? this.services,
       totalIdr: totalIdr ?? this.totalIdr,
+      payableIdr: payableIdr ?? this.payableIdr,
+      membershipId: membershipId ?? this.membershipId,
       createdAt: createdAt ?? this.createdAt,
       completedAt: completedAt ?? this.completedAt,
       payment: payment ?? this.payment,
@@ -121,6 +132,8 @@ final class WashJob extends Equatable {
         queuePosition,
         services,
         totalIdr,
+        payableIdr,
+        membershipId,
         createdAt,
         completedAt,
         payment,

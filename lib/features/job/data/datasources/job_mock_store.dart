@@ -323,6 +323,52 @@ class JobMockStore {
     return advance(waiting.first.id, JobStatus.washing);
   }
 
+  JobDto applyMembership({
+    required String jobId,
+    required String membershipId,
+    required int coveredCents,
+    required List<String> coveredServiceNames,
+  }) {
+    final idx = _jobs.indexWhere((j) => j.id == jobId);
+    if (idx < 0) throw StateError('Job not found');
+    final current = _jobs[idx];
+    // Prefer matching service lines by name; fallback to coveredCents.
+    var covered = 0;
+    if (coveredServiceNames.isNotEmpty) {
+      for (final line in current.services) {
+        final hit = coveredServiceNames.any(
+          (n) => n.toLowerCase() == line.name.toLowerCase(),
+        );
+        if (hit) covered += line.priceIdr;
+      }
+    }
+    if (covered == 0) covered = coveredCents;
+    final payable = (current.totalIdr - covered).clamp(0, current.totalIdr);
+    final updated = JobDto(
+      id: current.id,
+      branchId: current.branchId,
+      washerId: current.washerId,
+      plateNumber: current.plateNumber,
+      vehicleType: current.vehicleType,
+      status: current.status,
+      queuePosition: current.queuePosition,
+      services: current.services,
+      totalIdr: current.totalIdr,
+      payableIdr: payable,
+      membershipId: membershipId,
+      createdAt: current.createdAt,
+      customerName: current.customerName,
+      customerPhone: current.customerPhone,
+      notes: current.notes,
+      completedAt: current.completedAt,
+      paymentMethod: current.paymentMethod,
+      paidAmountIdr: current.paidAmountIdr,
+      paidAt: current.paidAt,
+    );
+    _jobs[idx] = updated;
+    return updated;
+  }
+
   JobDto completeCash(String jobId, int paidAmountIdr) {
     final idx = _jobs.indexWhere((j) => j.id == jobId);
     if (idx < 0) throw StateError('Job not found');

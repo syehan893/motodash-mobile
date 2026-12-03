@@ -13,7 +13,7 @@ import '../../features/home/presentation/screens/home_shell.dart';
 import '../../features/job/presentation/screens/create_job_screen.dart';
 import '../../features/job/presentation/screens/job_detail_screen.dart';
 import '../../features/job/presentation/screens/my_jobs_screen.dart';
-import '../../features/membership/presentation/screens/membership_stub_screen.dart';
+import '../../features/membership/presentation/screens/membership_hub_screen.dart';
 import '../../features/queue/presentation/screens/queue_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -102,7 +102,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/membership',
-        builder: (context, state) => const MembershipStubScreen(),
+        builder: (context, state) => const MembershipHubScreen(),
       ),
       GoRoute(
         path: '/analytics',
