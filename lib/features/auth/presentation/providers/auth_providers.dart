@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/demo_bootstrap.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../data/datasources/auth_mock_data.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/user.dart';
@@ -55,6 +57,16 @@ final class AuthController extends StateNotifier<AuthState> {
 
   Future<void> restore() async {
     state = const AuthLoading();
+
+    if (isDemoAuthenticated) {
+      final dto = AuthMockData.tryLogin('owner@motodash.id', 'Password123');
+      if (dto != null) {
+        final session = dto.toEntity();
+        state = AuthAuthenticated(session);
+        return;
+      }
+    }
+
     final result = await _repository.restoreSession();
     state = result.fold(
       onSuccess: (session) =>

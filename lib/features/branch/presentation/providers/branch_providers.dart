@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/demo_bootstrap.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../data/datasources/branch_mock_data.dart';
 import '../../data/datasources/branch_remote_datasource.dart';
 import '../../data/repositories/branch_repository_impl.dart';
 import '../../domain/entities/branch.dart';
@@ -55,6 +57,17 @@ final class ActiveBranchController extends StateNotifier<AsyncValue<Branch?>> {
     }
 
     state = const AsyncLoading();
+
+    if (isDemoBranch) {
+      state = const AsyncData(null);
+      return;
+    }
+
+    if (isDemoHome) {
+      state = AsyncData(BranchMockData.branches.first.toEntity());
+      return;
+    }
+
     final stored =
         await _ref.read(secureTokenStorageProvider).readActiveBranchId();
     if (stored == null) {

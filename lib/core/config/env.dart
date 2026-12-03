@@ -25,4 +25,11 @@ abstract final class Env {
 
   static const Duration connectTimeout = Duration(seconds: 8);
   static const Duration receiveTimeout = Duration(seconds: 15);
+
+  /// Optional UI bootstrap for demos/screenshots: `login` | `branch` | `home`.
+  /// Also readable from web query `?demo=branch|home`.
+  static const String demoScreen = String.fromEnvironment(
+    'DEMO_SCREEN',
+    defaultValue: '',
+  );
 }
