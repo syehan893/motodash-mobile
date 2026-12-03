@@ -7,6 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/fade_slide_in.dart';
 import '../../../../shared/widgets/md_card.dart';
+import '../../../membership/domain/entities/membership.dart';
+import '../../../membership/presentation/providers/membership_providers.dart';
 import '../../../services/domain/entities/wash_service.dart';
 import '../../../services/presentation/providers/service_providers.dart';
 import '../../domain/entities/job.dart';
@@ -138,14 +140,154 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     );
   }
 
+  Future<void> _applyMembership(WashJob job) async {
+    final codeCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+    final applied = await showModalBottomSheet<ApplyMembershipResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusXl),
+        ),
+      ),
+      builder: (context) {
+        String? error;
+        List<MembershipLookupResult> hits = const [];
+        return StatefulBuilder(
+          builder: (context, setModal) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Apply membership',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: codeCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Code',
+                      hintText: 'MD-VISIT01',
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextField(
+                    controller: phoneCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Phone',
+                      hintText: '+62812…',
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final result = await ref
+                          .read(membershipActionsProvider)
+                          .lookup(
+                            branchId: job.branchId,
+                            code: codeCtrl.text.trim().isEmpty
+                                ? null
+                                : codeCtrl.text.trim(),
+                            phone: phoneCtrl.text.trim().isEmpty
+                                ? null
+                                : phoneCtrl.text.trim(),
+                          );
+                      setModal(() {
+                        if (!result.isOk) {
+                          error = result.error;
+                          hits = const [];
+                        } else {
+                          error = null;
+                          hits = result.value ?? const [];
+                          if (hits.isEmpty) {
+                            error = 'No membership found';
+                          }
+                        }
+                      });
+                    },
+                    child: const Text('Lookup'),
+                  ),
+                  if (error != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(error!,
+                        style: const TextStyle(color: AppColors.danger)),
+                  ],
+                  for (final hit in hits)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(hit.membership.code),
+                      subtitle: Text(
+                        [
+                          if (hit.remaining.visitsRemaining != null)
+                            '${hit.remaining.visitsRemaining} visits left',
+                          if (hit.remaining.expiresAt != null)
+                            'exp ${hit.remaining.expiresAt}',
+                          hit.remaining.usable ? 'usable' : 'not usable',
+                        ].join(' · '),
+                      ),
+                      trailing: FilledButton(
+                        onPressed: !hit.remaining.usable
+                            ? null
+                            : () async {
+                                final applied = await ref
+                                    .read(membershipActionsProvider)
+                                    .applyToJob(
+                                      jobId: job.id,
+                                      membershipId: hit.membership.id,
+                                      code: hit.membership.code,
+                                    );
+                                if (!context.mounted) return;
+                                if (!applied.isOk) {
+                                  setModal(() => error = applied.error);
+                                  return;
+                                }
+                                Navigator.pop(context, applied.value);
+                              },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.coral,
+                        ),
+                        child: const Text('Apply'),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (applied != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Covered ${_currency.format(applied.coveredIdr)} · payable ${_currency.format(applied.payableIdr)}',
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _completeCash(WashJob job) async {
+    final due = job.amountDueIdr;
     final paid = await showDialog<int>(
       context: context,
       builder: (context) {
         return AlertDialog(
           title: const Text('Cash payment'),
           content: Text(
-            'Collect ${_currency.format(job.totalIdr)} and mark this job complete?',
+            due == 0
+                ? 'Membership covers this job. Mark complete with Rp 0?'
+                : 'Collect ${_currency.format(due)} and mark this job complete?',
           ),
           actions: [
             TextButton(
@@ -153,7 +295,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(context, job.totalIdr),
+              onPressed: () => Navigator.pop(context, due),
               style: FilledButton.styleFrom(backgroundColor: AppColors.coral),
               child: const Text('Confirm cash'),
             ),
@@ -320,20 +462,67 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
               FadeSlideIn(
                 delay: const Duration(milliseconds: 160),
                 child: MdCard(
-                  child: Row(
+                  child: Column(
                     children: [
-                      Text('Total', style: theme.textTheme.titleMedium),
-                      const Spacer(),
-                      Text(
-                        _currency.format(job.totalIdr),
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      Row(
+                        children: [
+                          Text('Total', style: theme.textTheme.titleMedium),
+                          const Spacer(),
+                          Text(
+                            _currency.format(job.totalIdr),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        children: [
+                          Text(
+                            job.membershipId == null ? 'Payable' : 'Payable (membership)',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const Spacer(),
+                          Text(
+                            _currency.format(job.amountDueIdr),
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: job.membershipId == null
+                                  ? AppColors.ink
+                                  : AppColors.coralDeep,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
+              if (!job.status.isTerminal) ...[
+                const SizedBox(height: AppSpacing.sm),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 165),
+                  child: OutlinedButton.icon(
+                    onPressed: _busy ? null : () => _applyMembership(job),
+                    icon: const Icon(Icons.card_membership_outlined),
+                    label: Text(
+                      job.membershipId == null
+                          ? 'Apply membership'
+                          : 'Change membership',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      foregroundColor: AppColors.ink,
+                      side: const BorderSide(color: AppColors.borderStrong),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusMd),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               if (job.payment != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 FadeSlideIn(

@@ -58,6 +58,8 @@ final class JobDto {
     required this.services,
     required this.totalIdr,
     required this.createdAt,
+    this.payableIdr,
+    this.membershipId,
     this.washerId,
     this.customerName,
     this.customerPhone,
@@ -77,6 +79,8 @@ final class JobDto {
   final int queuePosition;
   final List<JobLineItemDto> services;
   final int totalIdr;
+  final int? payableIdr;
+  final String? membershipId;
   final DateTime createdAt;
   final String? customerName;
   final String? customerPhone;
@@ -90,6 +94,13 @@ final class JobDto {
     final servicesRaw = json['services'] ?? json['jobServices'] ?? const [];
     final payment = json['payment'];
     final total = json['totalCents'] ?? json['totalIdr'] ?? json['total'];
+    final payable = json['payableCents'] ?? json['payableIdr'];
+    final totalIdr = switch (total) {
+      int v => v,
+      num v => v.toInt(),
+      String v => int.tryParse(v) ?? 0,
+      _ => 0,
+    };
     return JobDto(
       id: json['id'] as String,
       branchId: json['branchId'] as String,
@@ -105,12 +116,14 @@ final class JobDto {
             .toList(),
         _ => const <JobLineItemDto>[],
       },
-      totalIdr: switch (total) {
+      totalIdr: totalIdr,
+      payableIdr: switch (payable) {
         int v => v,
         num v => v.toInt(),
-        String v => int.tryParse(v) ?? 0,
-        _ => 0,
+        String v => int.tryParse(v),
+        _ => totalIdr,
       },
+      membershipId: json['membershipId'] as String?,
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
       customerName: json['customerName'] as String?,
@@ -149,6 +162,8 @@ final class JobDto {
       queuePosition: queuePosition,
       services: services.map((e) => e.toEntity()).toList(),
       totalIdr: totalIdr,
+      payableIdr: payableIdr ?? totalIdr,
+      membershipId: membershipId,
       createdAt: createdAt,
       completedAt: completedAt,
       payment: paidAmountIdr == null
@@ -171,6 +186,8 @@ final class JobDto {
         'queuePosition': queuePosition,
         'services': services.map((e) => e.toJson()).toList(),
         'totalCents': totalIdr,
+        'payableCents': payableIdr ?? totalIdr,
+        'membershipId': membershipId,
         'createdAt': createdAt.toIso8601String(),
         'customerName': customerName,
         'customerPhone': customerPhone,
