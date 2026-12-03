@@ -59,7 +59,9 @@ final class AuthController extends StateNotifier<AuthState> {
     state = const AuthLoading();
 
     if (isDemoAuthenticated) {
-      final dto = AuthMockData.tryLogin('owner@motodash.id', 'Password123');
+      final identifier =
+          isDemoWasher ? 'washer@motodash.id' : 'owner@motodash.id';
+      final dto = AuthMockData.tryLogin(identifier, 'Password123');
       if (dto != null) {
         final session = dto.toEntity();
         state = AuthAuthenticated(session);

@@ -63,7 +63,7 @@ final class ActiveBranchController extends StateNotifier<AsyncValue<Branch?>> {
       return;
     }
 
-    if (isDemoHome) {
+    if (isDemoHome || isDemoWasher) {
       state = AsyncData(BranchMockData.branches.first.toEntity());
       return;
     }
