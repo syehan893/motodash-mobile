@@ -12,6 +12,7 @@ class MdTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffix,
     this.validator,
+    this.onChanged,
     this.onSubmitted,
     this.autofillHints,
   });
@@ -25,6 +26,7 @@ class MdTextField extends StatelessWidget {
   final IconData? prefixIcon;
   final Widget? suffix;
   final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final Iterable<String>? autofillHints;
 
@@ -37,6 +39,7 @@ class MdTextField extends StatelessWidget {
       textInputAction: textInputAction,
       autofillHints: autofillHints,
       validator: validator,
+      onChanged: onChanged,
       onFieldSubmitted: onSubmitted,
       decoration: InputDecoration(
         labelText: label,

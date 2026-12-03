@@ -41,7 +41,7 @@ class WasherHomeScreen extends ConsumerWidget {
         FadeSlideIn(
           delay: const Duration(milliseconds: 40),
           child: Text(
-            'Queue capture lands next. Start with the shortcuts below.',
+            'Manage the floor queue, advance jobs, and take cash.',
             style: theme.textTheme.bodyLarge?.copyWith(
               color: AppColors.inkMuted,
             ),
