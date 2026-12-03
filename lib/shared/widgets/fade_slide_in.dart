@@ -7,7 +7,7 @@ class FadeSlideIn extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.offset = const Offset(0, 0.06),
+    this.offset = const Offset(0, 0.03),
     this.duration = AppMotion.normal,
   });
 

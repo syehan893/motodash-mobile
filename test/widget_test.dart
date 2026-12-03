@@ -19,8 +19,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('MOTODASH'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Motodash'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
     expect(find.text('Email or phone'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
   });

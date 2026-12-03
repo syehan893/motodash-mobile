@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/fade_slide_in.dart';
+import '../../../../shared/widgets/md_list_row.dart';
 
 class OwnerHomeScreen extends StatelessWidget {
   const OwnerHomeScreen({super.key});
@@ -17,65 +19,93 @@ class OwnerHomeScreen extends StatelessWidget {
         AppSpacing.lg,
         AppSpacing.sm,
         AppSpacing.lg,
-        AppSpacing.xl,
+        AppSpacing.xxl,
       ),
       children: [
         FadeSlideIn(
-          child: Text('Owner dashboard', style: theme.textTheme.headlineSmall),
+          child: Text(
+            'Today at your branches',
+            style: theme.textTheme.headlineSmall,
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
         FadeSlideIn(
-          delay: const Duration(milliseconds: 50),
+          delay: const Duration(milliseconds: 40),
           child: Text(
-            'Analytics, employees, and exports ship in later waves. Navigation hooks are ready.',
-            style: theme.textTheme.bodyMedium,
+            'Live metrics arrive with Nest APIs. Navigation is ready.',
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: AppColors.inkMuted,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
         FadeSlideIn(
-          delay: const Duration(milliseconds: 90),
+          delay: const Duration(milliseconds: 80),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              gradient: AppColors.heroWash,
+              color: AppColors.ink,
               borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Today at a glance',
+                  'Overview',
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Live revenue, jobs, and queue metrics will appear here once the Nest APIs are online.',
+                  'Revenue, jobs, and active queue will show here once the API is online.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.white70,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.coral,
+                      padding: EdgeInsets.zero,
+                    ),
+                    onPressed: () => context.push('/analytics'),
+                    child: const Text('View insights'),
                   ),
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.xl),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 110),
+          child: Text(
+            'Manage',
+            style: theme.textTheme.titleLarge,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
         for (final entry in _ownerLinks.asMap().entries)
           FadeSlideIn(
-            delay: Duration(milliseconds: 120 + entry.key * 40),
+            delay: Duration(milliseconds: 120 + entry.key * 35),
             child: Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                  side: const BorderSide(color: AppColors.border),
+              child: MdListRow(
+                leading: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.canvas,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  ),
+                  child: Icon(entry.value.icon, color: AppColors.ink),
                 ),
-                tileColor: AppColors.surfaceRaised,
-                leading: Icon(entry.value.icon, color: AppColors.ownerAccent),
-                title: Text(entry.value.label),
-                subtitle: Text(entry.value.subtitle),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                title: entry.value.label,
+                subtitle: entry.value.subtitle,
                 onTap: () => context.push(entry.value.route),
               ),
             ),

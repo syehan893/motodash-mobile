@@ -1,4 +1,4 @@
-/// Spacing scale (4pt base).
+/// Spacing scale (Airbnb-like generous whitespace).
 abstract final class AppSpacing {
   static const double xxs = 4;
   static const double xs = 8;
@@ -9,11 +9,13 @@ abstract final class AppSpacing {
   static const double xxl = 48;
   static const double xxxl = 64;
 
-  static const double radiusSm = 8;
-  static const double radiusMd = 12;
-  static const double radiusLg = 16;
-  static const double radiusXl = 24;
+  static const double radiusSm = 10;
+  static const double radiusMd = 14;
+  static const double radiusLg = 18;
+  static const double radiusXl = 28;
+  static const double radiusPill = 999;
 
-  static const double hitTarget = 48;
+  static const double hitTarget = 52;
   static const double maxContentWidth = 440;
+  static const double bottomNavHeight = 64;
 }

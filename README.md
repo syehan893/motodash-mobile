@@ -10,7 +10,8 @@ Flutter client for the Motodash multi-branch car & motorcycle wash operations pl
 - Navigation: go_router
 - HTTP: Dio + JWT auth interceptor
 - Tokens: flutter_secure_storage
-- Typography: Space Grotesk + Manrope (google_fonts)
+- Typography: Plus Jakarta Sans (google_fonts)
+- UI: Airbnb-inspired neutrals + coral CTA (`#FF385C`)
 
 ## Project structure
 

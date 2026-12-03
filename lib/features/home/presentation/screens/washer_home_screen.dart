@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/fade_slide_in.dart';
+import '../../../../shared/widgets/md_card.dart';
+import '../../../../shared/widgets/md_list_row.dart';
 import '../../../services/presentation/providers/service_providers.dart';
 
 class WasherHomeScreen extends ConsumerWidget {
@@ -26,58 +28,87 @@ class WasherHomeScreen extends ConsumerWidget {
         AppSpacing.lg,
         AppSpacing.sm,
         AppSpacing.lg,
-        AppSpacing.xl,
+        AppSpacing.xxl,
       ),
       children: [
         FadeSlideIn(
-          child: Text('Washer workspace', style: theme.textTheme.headlineSmall),
+          child: Text(
+            'Ready for the next vehicle',
+            style: theme.textTheme.headlineSmall,
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
         FadeSlideIn(
-          delay: const Duration(milliseconds: 50),
+          delay: const Duration(milliseconds: 40),
           child: Text(
-            'Queue and job capture arrive in the next wave. Use the hooks below.',
-            style: theme.textTheme.bodyMedium,
+            'Queue capture lands next. Start with the shortcuts below.',
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: AppColors.inkMuted,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        const FadeSlideIn(
-          delay: Duration(milliseconds: 100),
-          child: _ActionGrid(
-            items: [
-              _ActionItem(
-                icon: Icons.queue_outlined,
-                label: 'Queue',
-                route: '/queue',
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 80),
+          child: Row(
+            children: [
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.add_rounded,
+                  label: 'New job',
+                  emphasized: true,
+                  onTap: () => context.push('/jobs/new'),
+                ),
               ),
-              _ActionItem(
-                icon: Icons.add_circle_outline,
-                label: 'New job',
-                route: '/jobs/new',
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.queue_outlined,
+                  label: 'Queue',
+                  onTap: () => context.push('/queue'),
+                ),
               ),
-              _ActionItem(
-                icon: Icons.history_rounded,
-                label: 'My jobs',
-                route: '/jobs',
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 110),
+          child: Row(
+            children: [
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.history_rounded,
+                  label: 'My jobs',
+                  onTap: () => context.push('/jobs'),
+                ),
               ),
-              _ActionItem(
-                icon: Icons.card_membership_outlined,
-                label: 'Membership',
-                route: '/membership',
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.card_membership_outlined,
+                  label: 'Membership',
+                  onTap: () => context.push('/membership'),
+                ),
               ),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
         FadeSlideIn(
-          delay: const Duration(milliseconds: 160),
-          child: Text('Branch services', style: theme.textTheme.titleMedium),
+          delay: const Duration(milliseconds: 140),
+          child: Text(
+            'Branch services',
+            style: theme.textTheme.titleLarge,
+          ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         servicesAsync.when(
           loading: () => const Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.coral),
+            ),
           ),
           error: (e, _) => Text(
             e.toString(),
@@ -94,44 +125,17 @@ class WasherHomeScreen extends ConsumerWidget {
               children: [
                 for (var i = 0; i < services.length; i++)
                   FadeSlideIn(
-                    delay: Duration(milliseconds: 180 + i * 40),
+                    delay: Duration(milliseconds: 160 + i * 30),
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceRaised,
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusMd),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    services[i].name,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      color: AppColors.ink,
-                                    ),
-                                  ),
-                                  Text(
-                                    services[i].vehicleType.name.toUpperCase(),
-                                    style: theme.textTheme.labelSmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Text(
-                              currency.format(services[i].priceIdr),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: AppColors.tealDeep,
-                              ),
-                            ),
-                          ],
+                      child: MdListRow(
+                        title: services[i].name,
+                        subtitle: services[i].vehicleType.name.toUpperCase(),
+                        trailing: Text(
+                          currency.format(services[i].priceIdr),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -145,64 +149,65 @@ class WasherHomeScreen extends ConsumerWidget {
   }
 }
 
-class _ActionGrid extends StatelessWidget {
-  const _ActionGrid({required this.items});
-
-  final List<_ActionItem> items;
-
-  @override
-  Widget build(BuildContext context) {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: AppSpacing.sm,
-      crossAxisSpacing: AppSpacing.sm,
-      childAspectRatio: 1.45,
-      children: items
-          .map(
-            (item) => Material(
-              color: AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-              child: InkWell(
-                onTap: () => context.push(item.route),
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Icon(item.icon, color: AppColors.tealDeep),
-                      Text(
-                        item.label,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: AppColors.ink,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          )
-          .toList(),
-    );
-  }
-}
-
-class _ActionItem {
-  const _ActionItem({
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
     required this.icon,
     required this.label,
-    required this.route,
+    required this.onTap,
+    this.emphasized = false,
   });
 
   final IconData icon;
   final String label;
-  final String route;
+  final VoidCallback onTap;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (emphasized) {
+      return Material(
+        color: AppColors.coral,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: Colors.white),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  label,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return MdCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: AppColors.ink),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            label,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -1,47 +1,43 @@
 import 'package:flutter/material.dart';
 
-/// Motodash design tokens — cool wash-ops palette (teal + slate).
-/// Avoids purple-on-white and cream/terracotta AI clichés.
+/// Motodash design tokens — Airbnb-inspired warm neutrals + coral CTA.
 abstract final class AppColors {
-  static const Color ink = Color(0xFF0B1F2A);
-  static const Color inkMuted = Color(0xFF4A5C68);
-  static const Color inkFaint = Color(0xFF7A8B96);
+  static const Color ink = Color(0xFF222222);
+  static const Color inkMuted = Color(0xFF717171);
+  static const Color inkFaint = Color(0xFFB0B0B0);
 
-  static const Color tealDeep = Color(0xFF0A5C5C);
-  static const Color teal = Color(0xFF0E8A82);
-  static const Color tealBright = Color(0xFF1AB3A6);
-  static const Color tealSoft = Color(0xFFD5F2EF);
+  /// Primary CTA accent (Airbnb Rausch-inspired). Use sparingly.
+  static const Color coral = Color(0xFFFF385C);
+  static const Color coralDeep = Color(0xFFE31C5F);
+  static const Color coralSoft = Color(0xFFFFE8EC);
 
-  static const Color canvas = Color(0xFFEEF3F5);
-  static const Color canvasAlt = Color(0xFFE2EBEF);
-  static const Color surface = Color(0xFFF8FBFC);
+  static const Color canvas = Color(0xFFF7F7F7);
+  static const Color canvasAlt = Color(0xFFEBEBEB);
+  static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceRaised = Color(0xFFFFFFFF);
 
-  static const Color border = Color(0xFFD0DCE3);
-  static const Color borderStrong = Color(0xFFB4C4CE);
+  static const Color border = Color(0xFFDDDDDD);
+  static const Color borderStrong = Color(0xFFB0B0B0);
 
-  static const Color success = Color(0xFF1F7A4D);
-  static const Color warning = Color(0xFFB86E1A);
-  static const Color danger = Color(0xFFB42318);
+  static const Color success = Color(0xFF008A05);
+  static const Color warning = Color(0xFFC13515);
+  static const Color danger = Color(0xFFC13515);
   static const Color dangerSoft = Color(0xFFFCE8E6);
 
-  static const Color washerAccent = Color(0xFF0E8A82);
-  static const Color ownerAccent = Color(0xFF1D4E78);
+  static const Color washerAccent = Color(0xFF222222);
+  static const Color ownerAccent = Color(0xFF222222);
 
-  static const LinearGradient heroWash = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      Color(0xFF0B1F2A),
-      Color(0xFF0A3D44),
-      Color(0xFF0E6B63),
-    ],
-    stops: [0.0, 0.45, 1.0],
-  );
-
+  /// Soft wash background — near-white, barely warm.
   static const LinearGradient softCanvas = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFFF4F8FA), Color(0xFFE8F0F3)],
+    colors: [Color(0xFFFFFFFF), Color(0xFFF7F7F7)],
+  );
+
+  /// Subtle brand panel (not a loud hero gradient).
+  static const LinearGradient brandPanel = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF222222), Color(0xFF3F3F3F)],
   );
 }

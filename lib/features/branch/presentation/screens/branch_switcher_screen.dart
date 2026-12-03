@@ -24,110 +24,113 @@ class BranchSwitcherScreen extends ConsumerWidget {
     final active = ref.watch(selectedBranchProvider);
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: AppColors.softCanvas),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.lg,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!selectOnly)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      onPressed: () => context.pop(),
-                      icon: const Icon(Icons.arrow_back_rounded),
-                    ),
-                  ),
-                FadeSlideIn(
-                  child: Text(
-                    'Select branch',
-                    style: theme.textTheme.headlineMedium,
+      backgroundColor: AppColors.canvas,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!selectOnly)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    onPressed: () => context.pop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                FadeSlideIn(
-                  delay: const Duration(milliseconds: 60),
-                  child: Text(
-                    user == null
-                        ? 'Choose the location you are operating today.'
-                        : 'Hi ${user.name.split(' ').first} — choose where you work today.',
-                    style: theme.textTheme.bodyMedium,
+              FadeSlideIn(
+                child: Text(
+                  'Where are you today?',
+                  style: theme.textTheme.headlineMedium,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 50),
+                child: Text(
+                  user == null
+                      ? 'Choose the branch you are operating.'
+                      : 'Hi ${user.name.split(' ').first} — pick a location to continue.',
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: AppColors.inkMuted,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                Expanded(
-                  child: branchesAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                    error: (error, _) => Center(
-                      child: Text(
-                        error.toString(),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.danger,
-                        ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Expanded(
+                child: branchesAsync.when(
+                  loading: () => const Center(
+                    child: CircularProgressIndicator(color: AppColors.coral),
+                  ),
+                  error: (error, _) => Center(
+                    child: Text(
+                      error.toString(),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.danger,
                       ),
                     ),
-                    data: (branches) {
-                      if (branches.isEmpty) {
-                        return Center(
-                          child: Text(
-                            'No branches assigned to your account.',
-                            style: theme.textTheme.bodyMedium,
+                  ),
+                  data: (branches) {
+                    if (branches.isEmpty) {
+                      return Center(
+                        child: Text(
+                          'No branches assigned to your account.',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      );
+                    }
+
+                    return ListView.separated(
+                      itemCount: branches.length,
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: AppSpacing.md),
+                      itemBuilder: (context, index) {
+                        final branch = branches[index];
+                        final selected = active?.id == branch.id;
+                        return FadeSlideIn(
+                          delay: Duration(milliseconds: 60 + (index * 40)),
+                          child: BranchTile(
+                            branch: branch,
+                            selected: selected,
+                            onTap: () async {
+                              await ref
+                                  .read(activeBranchProvider.notifier)
+                                  .select(branch);
+                              if (!context.mounted) return;
+                              if (selectOnly) {
+                                context.go('/home');
+                              } else {
+                                context.pop();
+                              }
+                            },
                           ),
                         );
-                      }
-
-                      return ListView.separated(
-                        itemCount: branches.length,
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(height: AppSpacing.sm),
-                        itemBuilder: (context, index) {
-                          final branch = branches[index];
-                          final selected = active?.id == branch.id;
-                          return FadeSlideIn(
-                            delay: Duration(milliseconds: 80 + (index * 50)),
-                            child: BranchTile(
-                              branch: branch,
-                              selected: selected,
-                              onTap: () async {
-                                await ref
-                                    .read(activeBranchProvider.notifier)
-                                    .select(branch);
-                                if (!context.mounted) return;
-                                if (selectOnly) {
-                                  context.go('/home');
-                                } else {
-                                  context.pop();
-                                }
-                              },
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
+                      },
+                    );
+                  },
                 ),
-                AnimatedOpacity(
-                  opacity: active == null ? 0 : 1,
-                  duration: AppMotion.fast,
-                  child: active == null
-                      ? const SizedBox.shrink()
-                      : Text(
-                          'Active: ${active.name}',
+              ),
+              AnimatedOpacity(
+                opacity: active == null ? 0 : 1,
+                duration: AppMotion.fast,
+                child: active == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: Text(
+                          'Selected · ${active.name}',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.labelMedium,
                         ),
-                ),
-              ],
-            ),
+                      ),
+              ),
+            ],
           ),
         ),
       ),
