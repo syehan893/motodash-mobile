@@ -29,6 +29,20 @@ abstract final class ApiEndpoints {
   static String jobServices(String id) => '/jobs/$id/services';
   static String jobStatus(String id) => '/jobs/$id/status';
   static const String jobsMyToday = '/jobs/my-today';
+  static String jobMembership(String jobId) => '/jobs/$jobId/membership';
+
+  /// Membership packages (owner).
+  static const String membershipPackages = '/membership-packages';
+  static String membershipPackage(String id) => '/membership-packages/$id';
+
+  /// Issued memberships.
+  static const String memberships = '/memberships';
+  static String membership(String id) => '/memberships/$id';
+  static String membershipCancel(String id) => '/memberships/$id/cancel';
+  static String branchMemberships(String branchId) =>
+      '/branches/$branchId/memberships';
+  static String branchMembershipLookup(String branchId) =>
+      '/branches/$branchId/memberships/lookup';
 
   /// Socket.IO namespace on API host (not under `/api/v1`).
   static const String realtimeNamespace = '/realtime';
