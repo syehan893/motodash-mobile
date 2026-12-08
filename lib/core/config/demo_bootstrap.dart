@@ -4,7 +4,7 @@ import 'env.dart';
 
 /// Resolves demo/screenshot bootstrap target.
 ///
-/// Prefer `--dart-define=DEMO_SCREEN=branch|home`, or on web `?demo=branch|home`.
+/// Prefer `--dart-define=DEMO_SCREEN=branch|home|washer`, or on web `?demo=…`.
 String resolveDemoScreen() {
   if (Env.demoScreen.isNotEmpty) return Env.demoScreen;
   if (kIsWeb) {
@@ -15,4 +15,6 @@ String resolveDemoScreen() {
 
 bool get isDemoBranch => resolveDemoScreen() == 'branch';
 bool get isDemoHome => resolveDemoScreen() == 'home';
-bool get isDemoAuthenticated => isDemoBranch || isDemoHome;
+bool get isDemoWasher => resolveDemoScreen() == 'washer';
+bool get isDemoAuthenticated =>
+    isDemoBranch || isDemoHome || isDemoWasher;

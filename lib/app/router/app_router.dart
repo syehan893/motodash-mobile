@@ -10,9 +10,11 @@ import '../../features/branch/presentation/providers/branch_providers.dart';
 import '../../features/branch/presentation/screens/branch_switcher_screen.dart';
 import '../../features/employees/presentation/screens/employees_stub_screen.dart';
 import '../../features/home/presentation/screens/home_shell.dart';
-import '../../features/job/presentation/screens/job_stub_screen.dart';
+import '../../features/job/presentation/screens/create_job_screen.dart';
+import '../../features/job/presentation/screens/job_detail_screen.dart';
+import '../../features/job/presentation/screens/my_jobs_screen.dart';
 import '../../features/membership/presentation/screens/membership_stub_screen.dart';
-import '../../features/queue/presentation/screens/queue_stub_screen.dart';
+import '../../features/queue/presentation/screens/queue_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -82,15 +84,21 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/queue',
-        builder: (context, state) => const QueueStubScreen(),
+        builder: (context, state) => const QueueScreen(),
       ),
       GoRoute(
         path: '/jobs',
-        builder: (context, state) => const JobStubScreen(),
+        builder: (context, state) => const MyJobsScreen(),
       ),
       GoRoute(
         path: '/jobs/new',
-        builder: (context, state) => const JobStubScreen(title: 'New job'),
+        builder: (context, state) => const CreateJobScreen(),
+      ),
+      GoRoute(
+        path: '/jobs/:id',
+        builder: (context, state) => JobDetailScreen(
+          jobId: state.pathParameters['id']!,
+        ),
       ),
       GoRoute(
         path: '/membership',
